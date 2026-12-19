@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IVF Sort Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">ALGORİTMA LABORATUVARI</p><h1>IVF Sort Lab</h1><p>Sentetik embriyo kayıtlarında Quick Sort ve Merge Sort adımlarını izleyin.</p></header>
+    <section class="panel controls" aria-label="Simülasyon ayarları">
+      <label>Kayıt sayısı <select id="count"><option>5</option><option selected>12</option><option>24</option><option>50</option></select></label>
+      <label>Başlangıç düzeni <select id="order"><option value="random">Karışık</option><option value="sorted">Azalan</option><option value="reverse">Artan</option></select></label>
+      <label>Animasyon hızı <select id="speed"><option value="500">Yavaş</option><option value="160" selected>Normal</option><option value="40">Hızlı</option></select></label>
+      <button id="generate">Yeni veri oluştur</button>
+    </section>
+    <section class="panel">
+      <div class="actions"><button id="quick">Quick Sort başlat</button><button id="merge">Merge Sort başlat</button><button id="both">İkisini sırayla çalıştır</button><button id="pause">Duraklat</button><button id="step">Sonraki adım</button><button id="reset">Sıfırla</button></div>
+      <h2 id="mode">Başlangıç listesi</h2><p id="status" role="status" aria-live="polite">Başlatmak için bir algoritma seçin.</p>
+      <div id="bars" class="bars" aria-label="Sıralama görselleştirmesi"></div>
+      <div class="legend"><span><i class="normal"></i>Kayıt</span><span><i class="active"></i>Karşılaştırma / pivot</span><span><i class="changed"></i>Yazma / değişim</span></div>
+      <div class="metrics"><div>Karşılaştırma <strong id="comparisons">0</strong></div><div>Yazma <strong id="writes">0</strong></div><div>Adım <strong id="steps">0</strong></div></div>
+    </section>
+    <section class="panel"><h2>Performans karşılaştırması</h2><p>Animasyondan bağımsız ölçüm aynı sentetik verinin kopyalarını kullanır.</p>
+      <div class="actions"><label>Ölçüm boyutu <select id="benchSize"><option>1000</option><option selected>10000</option><option>100000</option></select></label><button id="benchmark">Ölçümü başlat</button></div>
+      <div id="results">Henüz ölçüm yapılmadı.</div>
+    </section>
+    <footer>Yalnızca eğitim amaçlı sentetik puanlar kullanılır. Klinik embriyo seçimi veya gebelik tahmini yapılmaz.</footer>
+  </main>
+  <script src="algorithms.js"></script><script src="app.js"></script>
+</body>
+</html>
