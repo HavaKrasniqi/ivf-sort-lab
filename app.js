@@ -57,6 +57,13 @@
   $('quick').onclick=()=>start(['quick']); $('merge').onclick=()=>start(['merge']); $('both').onclick=()=>start(['quick','merge']);
   $('pause').onclick=()=>{ if(!iterator) return; paused=!paused; stopTimer(); $('pause').textContent=paused?'Devam et':'Duraklat'; if(!paused) schedule(); };
   $('step').onclick=()=>{ if(!iterator) return; paused=true; stopTimer(); $('pause').textContent='Devam et'; advance(); };
+  function chart(title, unit, values) {
+    const max=Math.max(...values,0.000001);
+    const format=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:unit==='ms'?3:0});
+    const ticks=Array.from({length:5},(_,i)=>'<span style="left:'+(i*25)+'%">'+format(max*i/4)+'</span>').join('');
+    const bars=values.map((v,i)=>'<div class="chart-row"><span>'+names[i===0?'quick':'merge']+'</span><div class="chart-plot"><div class="chart-bar '+(i===0?'quick-bar':'merge-bar')+'" style="width:'+(100*v/max)+'%"></div></div><strong>'+format(v)+' '+unit+'</strong></div>').join('');
+    return '<figure class="report-chart" aria-label="'+title+' grafiği"><figcaption>'+title+' <small>('+unit+')</small></figcaption>'+bars+'<div class="chart-axis">'+ticks+'</div></figure>';
+  }
   function measure() {
     const n=Number($('benchSize').value), data=makeData(n,$('order').value), results={};
     $('results').textContent='Ölçülüyor…';
@@ -74,7 +81,8 @@
       const cards=['quick','merge'].map(k=>'<article class="report-card"><h3>'+names[k]+'</h3><div class="time">'+results[k].ms.toFixed(3)+' ms</div><div class="track"><div class="fill" style="width:'+(100*results[k].ms/max)+'%"></div></div><p>Karşılaştırma · '+results[k].stats.comparisons.toLocaleString('tr-TR')+'</p><p>Ana listeye yazma · '+results[k].stats.writes.toLocaleString('tr-TR')+'</p></article>').join('');
       const timeText=results.quick.ms===results.merge.ms?'Ölçülen süreler eşit.':names[fastest]+' bu ölçümde '+Math.abs(results.quick.ms-results.merge.ms).toFixed(3)+' ms daha kısa sürdü.';
       const countText=fewest?names[fewest]+' daha az karşılaştırma yaptı.':'İki algoritma eşit sayıda karşılaştırma yaptı.';
-      $('results').innerHTML='<p>'+n.toLocaleString('tr-TR')+' sentetik kayıt · 5 ölçümün ortancası</p><div class="report-grid">'+cards+'</div><div class="verdict"><strong>Ölçüm yorumu</strong><p>'+timeText+' '+countText+'</p><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süreler cihaz ve tarayıcıya göre değişebilir.</p></div>';
+      const charts=chart('Çalışma süresi','ms',[results.quick.ms,results.merge.ms])+chart('Karşılaştırma sayısı','adet',[results.quick.stats.comparisons,results.merge.stats.comparisons]);
+      $('results').innerHTML='<p>'+n.toLocaleString('tr-TR')+' sentetik kayıt · 5 ölçümün ortancası</p><div class="report-grid">'+cards+'</div><div class="chart-grid">'+charts+'</div><div class="verdict"><strong>Ölçüm yorumu</strong><p>'+timeText+' '+countText+'</p><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süreler cihaz ve tarayıcıya göre değişebilir.</p></div>';
     },20);
   }
   $('benchmark').onclick=measure;
