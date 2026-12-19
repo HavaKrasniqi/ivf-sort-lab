@@ -5,26 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IVF Sort Lab</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="lab.css">
 </head>
 <body>
   <main>
-    <header><p class="eyebrow">ALGORİTMA LABORATUVARI</p><h1>IVF Sort Lab</h1><p>Sentetik embriyo kayıtlarında Quick Sort ve Merge Sort adımlarını izleyin.</p></header>
+    <header class="lab-header">
+      <div><p class="eyebrow">● &nbsp; EMBRİYOLOJİ · DİJİTAL LABORATUVAR</p><h1>IVF Sort Lab</h1><p>Görüntüleme kayıtları üzerinden sıralama algoritmalarını izleyen laboratuvar simülasyonu.</p></div>
+      <div class="petri-hero" aria-hidden="true"><div class="petri-cell"></div><div class="petri-cell second"></div><div class="petri-cell third"></div></div>
+    </header>
+    <div class="lab-strip"><span>◉ &nbsp; Simülasyon ortamı</span><span>Örnek kaynağı · Sentetik</span><span>Modül · Sıralama analizi</span></div>
     <section class="panel controls" aria-label="Simülasyon ayarları">
-      <label>Kayıt sayısı <select id="count"><option>5</option><option selected>12</option><option>24</option><option>50</option></select></label>
+      <label>Görüntü kaydı sayısı <select id="count"><option>5</option><option selected>12</option><option>24</option><option>50</option></select></label>
       <label>Başlangıç düzeni <select id="order"><option value="random">Karışık</option><option value="sorted">Azalan</option><option value="reverse">Artan</option></select></label>
       <label>Animasyon hızı <select id="speed"><option value="500">Yavaş</option><option value="160" selected>Normal</option><option value="40">Hızlı</option></select></label>
-      <button id="generate">Yeni veri oluştur</button>
+      <button id="generate">Yeni örnek serisi oluştur</button>
     </section>
     <section class="panel">
       <div class="actions"><button id="quick">Quick Sort başlat</button><button id="merge">Merge Sort başlat</button><button id="both">İkisini sırayla çalıştır</button><button id="pause">Duraklat</button><button id="step">Sonraki adım</button><button id="reset">Sıfırla</button></div>
+      <div class="section-kicker">01 / MİKROSKOP GÖRÜNÜMÜ</div>
       <h2 id="mode">Başlangıç listesi</h2><p id="status" role="status" aria-live="polite">Başlatmak için bir algoritma seçin.</p>
+      <p class="view-note">Her görüntü bir sentetik kayıt. Gösterilen sayı eğitim amaçlı sıralama puanı.</p>
       <div id="bars" class="bars" aria-label="Sıralama görselleştirmesi"></div>
       <div class="legend"><span><i class="normal"></i>Kayıt</span><span><i class="active"></i>Karşılaştırma / pivot</span><span><i class="changed"></i>Yazma / değişim</span></div>
       <div class="metrics"><div>Karşılaştırma <strong id="comparisons">0</strong></div><div>Yazma <strong id="writes">0</strong></div><div>Adım <strong id="steps">0</strong></div></div>
     </section>
-    <section class="panel"><h2>Performans karşılaştırması</h2><p>Animasyondan bağımsız ölçüm aynı sentetik verinin kopyalarını kullanır.</p>
+    <section class="panel comparison"><div class="section-kicker">02 / SONUÇ RAPORU</div><h2>Algoritma performans raporu</h2><p>Her iki algoritma aynı sentetik veri üzerinde ölçülür. Animasyon beklemeleri süreye dahil edilmez.</p>
       <div class="actions"><label>Ölçüm boyutu <select id="benchSize"><option>1000</option><option selected>10000</option><option>100000</option></select></label><button id="benchmark">Ölçümü başlat</button></div>
-      <div id="results">Henüz ölçüm yapılmadı.</div>
+      <div id="results" aria-live="polite">İki algoritmayı sırayla çalıştırın veya ölçümü başlatın.</div>
     </section>
     <footer>Yalnızca eğitim amaçlı sentetik puanlar kullanılır. Klinik embriyo seçimi veya gebelik tahmini yapılmaz.</footer>
   </main>

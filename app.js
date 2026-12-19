@@ -16,8 +16,11 @@
     items.forEach((item,i) => {
       const bar=document.createElement('div'); bar.className='bar';
       if (event && event.indices.includes(i)) bar.classList.add(event.type==='write'?'changed':'active');
-      bar.style.height=item.score+'%'; bar.title=item.id+' · '+item.score;
-      bar.textContent=items.length<=24 ? item.score : '';
+      bar.style.setProperty('--score',item.score); bar.title=item.id+' · '+item.score;
+      if (items.length<=24) {
+        const label=document.createElement('span'); label.textContent=item.id; bar.appendChild(label);
+        const score=document.createElement('small'); score.textContent='Puan '+item.score; bar.appendChild(score);
+      }
       bar.setAttribute('aria-label',item.id+' puan '+item.score); fragment.appendChild(bar);
     });
     $('bars').replaceChildren(fragment);
@@ -44,17 +47,17 @@
     if (next.done) {
       iterator=null; draw(); $('mode').textContent=names[current]+' tamamlandı'; $('status').textContent='Liste sıralandı.';
       if (queue.length) begin(queue.shift());
-      else { paused=false; $('pause').textContent='Duraklat'; }
+      else { paused=false; $('pause').textContent='Duraklat'; if (current==='merge' && $('both').dataset.running==='yes') { $('both').dataset.running=''; measure(); } }
       return;
     }
     steps++; $('status').textContent=next.value.message; draw(next.value);
   }
-  function start(keys) { stopTimer(); queue=keys.slice(1); paused=false; $('pause').textContent='Duraklat'; begin(keys[0]); }
+  function start(keys) { stopTimer(); queue=keys.slice(1); paused=false; $('both').dataset.running=keys.length===2?'yes':''; $('pause').textContent='Duraklat'; begin(keys[0]); }
   $('generate').onclick=generate; $('reset').onclick=reset;
   $('quick').onclick=()=>start(['quick']); $('merge').onclick=()=>start(['merge']); $('both').onclick=()=>start(['quick','merge']);
   $('pause').onclick=()=>{ if(!iterator) return; paused=!paused; stopTimer(); $('pause').textContent=paused?'Devam et':'Duraklat'; if(!paused) schedule(); };
   $('step').onclick=()=>{ if(!iterator) return; paused=true; stopTimer(); $('pause').textContent='Devam et'; advance(); };
-  $('benchmark').onclick=()=>{
+  function measure() {
     const n=Number($('benchSize').value), data=makeData(n,$('order').value), results={};
     $('results').textContent='Ölçülüyor…';
     setTimeout(()=>{
@@ -66,8 +69,14 @@
       }
       const equal=results.quick.data.every((v,i)=>v.id===results.merge.data[i].id);
       const max=Math.max(results.quick.ms,results.merge.ms,0.001);
-      $('results').innerHTML='<table><thead><tr><th>Algoritma</th><th>Ortanca süre</th><th>Karşılaştırma</th><th>Yazma</th></tr></thead><tbody>'+['quick','merge'].map(k=>'<tr><td>'+names[k]+'</td><td>'+results[k].ms.toFixed(3)+' ms<div class="track"><div class="fill" style="width:'+(100*results[k].ms/max)+'%"></div></div></td><td>'+results[k].stats.comparisons+'</td><td>'+results[k].stats.writes+'</td></tr>').join('')+'</tbody></table><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süre, beş çalıştırmanın ortancasıdır.</p>';
+      const fastest=results.quick.ms<results.merge.ms?'quick':'merge';
+      const fewest=results.quick.stats.comparisons<results.merge.stats.comparisons?'quick':results.quick.stats.comparisons>results.merge.stats.comparisons?'merge':null;
+      const cards=['quick','merge'].map(k=>'<article class="report-card"><h3>'+names[k]+'</h3><div class="time">'+results[k].ms.toFixed(3)+' ms</div><div class="track"><div class="fill" style="width:'+(100*results[k].ms/max)+'%"></div></div><p>Karşılaştırma · '+results[k].stats.comparisons.toLocaleString('tr-TR')+'</p><p>Ana listeye yazma · '+results[k].stats.writes.toLocaleString('tr-TR')+'</p></article>').join('');
+      const timeText=results.quick.ms===results.merge.ms?'Ölçülen süreler eşit.':names[fastest]+' bu ölçümde '+Math.abs(results.quick.ms-results.merge.ms).toFixed(3)+' ms daha kısa sürdü.';
+      const countText=fewest?names[fewest]+' daha az karşılaştırma yaptı.':'İki algoritma eşit sayıda karşılaştırma yaptı.';
+      $('results').innerHTML='<p>'+n.toLocaleString('tr-TR')+' sentetik kayıt · 5 ölçümün ortancası</p><div class="report-grid">'+cards+'</div><div class="verdict"><strong>Ölçüm yorumu</strong><p>'+timeText+' '+countText+'</p><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süreler cihaz ve tarayıcıya göre değişebilir.</p></div>';
     },20);
-  };
+  }
+  $('benchmark').onclick=measure;
   generate();
 })();

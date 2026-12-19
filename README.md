@@ -9,7 +9,7 @@ Quick Sort ve Merge Sort algoritmalarını sentetik IVF laboratuvarı kayıtlar�
 1. Kayıt sayısını ve başlangıç düzenini seçip **Yeni veri oluştur** düğmesine basın.
 2. Quick Sort veya Merge Sort animasyonunu başlatın. **İkisini sırayla çalıştır** aynı başlangıç listesini iki algoritmaya sırayla verir.
 3. Duraklatma, sonraki adım ve hız ayarlarını kullanın.
-4. Performans ölçümü için veri boyutunu seçip **Ölçümü başlat** düğmesine basın.
+4. İki algoritmayı sırayla çalıştırınca sonuç raporu otomatik oluşturulur. Alternatif olarak veri boyutunu seçip **Ölçümü başlat** düğmesine basın.
 
 ## Sıralama
 
@@ -29,5 +29,6 @@ Bu proje yalnızca sentetik verilerle çalışır. Puanlar klinik ölçütlerden
 
 - `index.html` — arayüz
 - `styles.css` — görünüm
+- `lab.css` — laboratuvar görünümü ve sonuç raporu
 - `algorithms.js` — sıralama uygulamaları ve sayaçlar
 - `app.js` — animasyon ve ölçüm akışı
