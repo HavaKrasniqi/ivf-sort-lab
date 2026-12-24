@@ -18,13 +18,23 @@
       <label>Görüntü kaydı sayısı <select id="count"><option>5</option><option selected>12</option><option>24</option><option>50</option></select></label>
       <label>Başlangıç düzeni <select id="order"><option value="random">Karışık</option><option value="sorted">Azalan</option><option value="reverse">Artan</option></select></label>
       <label>Animasyon hızı <select id="speed"><option value="500">Yavaş</option><option value="160" selected>Normal</option><option value="40">Hızlı</option></select></label>
+      <label>En düşük puan <input id="scoreMin" type="number" min="0" max="100" step="1" value="40"></label>
+      <label>En yüksek puan <input id="scoreMax" type="number" min="0" max="100" step="1" value="100"></label>
+      <label>Sıralama özelliği <select id="sortFeature"><option value="score">Genel simülasyon puanı</option><option value="morphology">Morfoloji puanı</option><option value="division">Bölünme düzeni puanı</option></select></label>
+      <label>Hedef tekrarlanan değer oranı (%) <input id="duplicateRate" type="number" min="0" max="100" step="1" value="30"></label>
       <button id="generate">Yeni örnek serisi oluştur</button>
     </section>
+    <p id="settingsError" role="alert"></p>
+    <section class="panel model-info"><h2>Veri modeli</h2><p>Puan aralığı seçilen sıralama özelliğine uygulanır. Yüksek puan önce gelir; eşitlikte kayıt numarası kullanılır. Morfoloji ve bölünme puanları eğitim için üretilir; doğrulanmış klinik puanlama değildir.</p>
+    <p>Bölünme görünümü: ilk üç gün için yaklaşık 2 → 4 → 8 hücre referansı kullanılır. Gözlem zamanı ve gelişim farklılıkları nedeniyle bu, kesin bir günlük ikiye katlanma veya sağlık ölçütü değildir.</p>
+    <p>Tekrar oranı = (kayıt sayısı − farklı sıralama puanı sayısı) / kayıt sayısı. Tam sayı puan aralığı dar olduğunda istenenden fazla tekrar zorunlu olabilir; gerçekleşen oran aşağıda gösterilir.</p>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12127515/" target="_blank" rel="noopener">Kaynak: ESHRE/ALPHA, İstanbul konsensüsü güncellemesi</a></section>
     <section class="panel">
       <div class="actions"><button id="quick">Quick Sort başlat</button><button id="merge">Merge Sort başlat</button><button id="both">İkisini sırayla çalıştır</button><button id="pause">Duraklat</button><button id="step">Sonraki adım</button><button id="reset">Sıfırla</button></div>
       <div class="section-kicker">01 / MİKROSKOP GÖRÜNÜMÜ</div>
       <h2 id="mode">Başlangıç listesi</h2><p id="status" role="status" aria-live="polite">Başlatmak için bir algoritma seçin.</p>
       <p class="view-note">Her görüntü bir sentetik kayıt. Gösterilen sayı eğitim amaçlı sıralama puanı.</p>
+      <p id="dataSummary" class="view-note"></p>
       <div id="bars" class="bars" aria-label="Sıralama görselleştirmesi"></div>
       <div class="legend"><span><i class="normal"></i>Kayıt</span><span><i class="active"></i>Karşılaştırma / pivot</span><span><i class="changed"></i>Yazma / değişim</span></div>
       <div class="metrics"><div>Karşılaştırma <strong id="comparisons">0</strong></div><div>Yazma <strong id="writes">0</strong></div><div>Adım <strong id="steps">0</strong></div></div>
@@ -35,6 +45,6 @@
     </section>
     <footer>Yalnızca eğitim amaçlı sentetik puanlar kullanılır. Klinik embriyo seçimi veya gebelik tahmini yapılmaz.</footer>
   </main>
-  <script src="algorithms.js"></script><script src="app.js"></script>
+  <script src="data.js"></script><script src="algorithms.js"></script><script src="app.js"></script>
 </body>
 </html>

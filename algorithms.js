@@ -3,7 +3,7 @@
   'use strict';
   function compare(a, b, stats) {
     stats.comparisons++;
-    return b.score - a.score || a.id.localeCompare(b.id, 'en');
+    return (b.sortValue ?? b.score) - (a.sortValue ?? a.score) || a.id.localeCompare(b.id, 'en');
   }
   function* quickSort(a, stats, trace = false) {
     const stack = [[0, a.length - 1]];

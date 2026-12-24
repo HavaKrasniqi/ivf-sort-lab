@@ -5,35 +5,44 @@
   const names = {quick:'Quick Sort', merge:'Merge Sort'};
   let original = [], items = [], iterator = null, stats = {comparisons:0,writes:0};
   let timer = null, paused = false, queue = [], current = '', steps = 0;
-  function makeData(n, order) {
-    const a = Array.from({length:n}, (_, i) => ({id:'E'+String(i+1).padStart(6,'0'), score:40+Math.floor(Math.random()*61)}));
-    for (let i=n-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-    if (order !== 'random') a.sort((x,y) => (order==='sorted' ? y.score-x.score : x.score-y.score) || x.id.localeCompare(y.id,'en'));
-    return a;
+  const featureNames = {score:'Genel puan', morphology:'Morfoloji', division:'Bölünme düzeni'};
+  let activeSettings;
+  function readSettings() {
+    const settings={min:Number($('scoreMin').value),max:Number($('scoreMax').value),rate:Number($('duplicateRate').value),feature:$('sortFeature').value};
+    if (['scoreMin','scoreMax','duplicateRate'].some(id=>$(id).value.trim()==='') || !Number.isInteger(settings.min) || !Number.isInteger(settings.max) || settings.min<0 || settings.max>100 || settings.min>settings.max || !Number.isInteger(settings.rate) || settings.rate<0 || settings.rate>100) {
+      $('settingsError').textContent='Puanlar 0–100 arasında tam sayı olmalı; alt sınır üst sınırı geçmemeli. Tekrar oranını 0–100 arasında tam sayı girin.'; return null;
+    }
+    $('settingsError').textContent=''; return settings;
+  }
+  function makeData(n, order, settings) { return LabData.generate(n,order,settings); }
+  function summary(data, settings) {
+    const unique=new Set(data.map(x=>x.sortValue)).size;
+    return featureNames[settings.feature]+' · '+settings.min+'–'+settings.max+' puan · Hedef tekrar %'+settings.rate+' · Gerçekleşen %'+((data.length-unique)*100/data.length).toLocaleString('tr-TR',{maximumFractionDigits:2})+' · '+unique+' farklı puan';
   }
   function draw(event) {
     const fragment = document.createDocumentFragment();
     items.forEach((item,i) => {
       const bar=document.createElement('div'); bar.className='bar';
       if (event && event.indices.includes(i)) bar.classList.add(event.type==='write'?'changed':'active');
-      bar.style.setProperty('--score',item.score); bar.title=item.id+' · '+item.score;
+      bar.style.setProperty('--score',item.sortValue); bar.title=item.id+' · Genel '+item.score+' · Morfoloji '+item.morphology+' · Bölünme '+item.division+' · Hücreler '+item.cells.join(' → ');
       if (items.length<=24) {
         const label=document.createElement('span'); label.textContent=item.id; bar.appendChild(label);
-        const score=document.createElement('small'); score.textContent='Puan '+item.score; bar.appendChild(score);
+        const score=document.createElement('small'); score.textContent=featureNames[activeSettings.feature]+' '+item.sortValue; bar.appendChild(score);
+        const detail=document.createElement('small'); detail.textContent=item.cells.join(' → ')+' hücre'; bar.appendChild(detail);
       }
-      bar.setAttribute('aria-label',item.id+' puan '+item.score); fragment.appendChild(bar);
+      bar.setAttribute('aria-label',bar.title); fragment.appendChild(bar);
     });
     $('bars').replaceChildren(fragment);
     $('comparisons').textContent=stats.comparisons; $('writes').textContent=stats.writes; $('steps').textContent=steps;
   }
   function stopTimer() { if (timer !== null) clearTimeout(timer); timer=null; }
   function reset() {
-    stopTimer(); iterator=null; queue=[]; paused=false; current=''; steps=0;
+    stopTimer(); iterator=null; queue=[]; paused=false; current=''; steps=0; $('both').dataset.running='';
     items=original.slice(); stats={comparisons:0,writes:0};
     $('mode').textContent='Başlangıç listesi'; $('status').textContent='Başlatmak için bir algoritma seçin.';
     $('pause').textContent='Duraklat'; draw();
   }
-  function generate() { original=makeData(Number($('count').value),$('order').value); reset(); }
+  function generate() { const settings=readSettings(); if(!settings)return; activeSettings=settings; original=makeData(Number($('count').value),$('order').value,settings); $('dataSummary').textContent=summary(original,settings); $('results').textContent='Ayarlar değişti. Yeni ölçüm başlatın.'; reset(); }
   function begin(key) {
     stopTimer(); current=key; items=original.slice(); stats={comparisons:0,writes:0}; steps=0;
     iterator=algorithms[key](items,stats,true); $('mode').textContent=names[key]+' çalışıyor';
@@ -65,7 +74,8 @@
     return '<figure class="report-chart" aria-label="'+title+' grafiği"><figcaption>'+title+' <small>('+unit+')</small></figcaption>'+bars+'<div class="chart-axis">'+ticks+'</div></figure>';
   }
   function measure() {
-    const n=Number($('benchSize').value), data=makeData(n,$('order').value), results={};
+    const settings=readSettings(); if(!settings)return;
+    const n=Number($('benchSize').value), data=makeData(n,$('order').value,settings), results={};
     $('results').textContent='Ölçülüyor…';
     setTimeout(()=>{
       for(const key of ['quick','merge']) {
@@ -82,9 +92,10 @@
       const timeText=results.quick.ms===results.merge.ms?'Ölçülen süreler eşit.':names[fastest]+' bu ölçümde '+Math.abs(results.quick.ms-results.merge.ms).toFixed(3)+' ms daha kısa sürdü.';
       const countText=fewest?names[fewest]+' daha az karşılaştırma yaptı.':'İki algoritma eşit sayıda karşılaştırma yaptı.';
       const charts=chart('Çalışma süresi','ms',[results.quick.ms,results.merge.ms])+chart('Karşılaştırma sayısı','adet',[results.quick.stats.comparisons,results.merge.stats.comparisons]);
-      $('results').innerHTML='<p>'+n.toLocaleString('tr-TR')+' sentetik kayıt · 5 ölçümün ortancası</p><div class="report-grid">'+cards+'</div><div class="chart-grid">'+charts+'</div><div class="verdict"><strong>Ölçüm yorumu</strong><p>'+timeText+' '+countText+'</p><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süreler cihaz ve tarayıcıya göre değişebilir.</p></div>';
+      $('results').innerHTML='<p>'+n.toLocaleString('tr-TR')+' sentetik kayıt · 5 ölçümün ortancası</p><p>'+summary(data,settings)+'</p><div class="report-grid">'+cards+'</div><div class="chart-grid">'+charts+'</div><div class="verdict"><strong>Ölçüm yorumu</strong><p>'+timeText+' '+countText+'</p><p>Sonuç listeleri '+(equal?'aynı':'farklı')+'. Süreler cihaz ve tarayıcıya göre değişebilir.</p></div>';
     },20);
   }
   $('benchmark').onclick=measure;
+  for(const id of ['scoreMin','scoreMax','duplicateRate','sortFeature','count','order']) $(id).addEventListener('change',generate);
   generate();
 })();
